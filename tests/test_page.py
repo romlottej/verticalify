@@ -21,6 +21,9 @@ def until(f, s=10):
     t = time.time()
     while not f():
         assert time.time() - t < s, 'did not happen'; time.sleep(.05)
+def gone(p):
+    try: p.unlink(); return True
+    except PermissionError: return False
 
 def test_start_page(page, home):
     page.get_by_text('Nothing here yet').wait_for(); page.get_by_role('button', name='Add it').click(); page.get_by_text('Paste the path first').wait_for()
@@ -30,7 +33,8 @@ def test_corrections(page, home):
     v = added(page, home); S = lambda: v.s['shots']; page.get_by_role('heading', name='Shot 1 of 3').wait_for()
     b = page.locator('.win').bounding_box(); w = page.locator('.wide').bounding_box(); x = S()[0]['keys'][0][1]
     page.mouse.move(b['x'] + b['width'] / 2, b['y'] + 50); page.mouse.down(); page.mouse.move(b['x'] + b['width'] / 2 + w['width'] * .1, b['y'] + 50, steps=4); page.mouse.up(); until(lambda: S()[0]['mine']); assert S()[0]['keys'][0][1] == pytest.approx(x + .1, abs=.01)
-    page.get_by_role('button', name='Undo').click(); until(lambda: not S()[0]['mine'])
+    page.wait_for_function('!drag'); page.get_by_role('button', name='Undo').click(); page.get_by_text('Undone.').wait_for(); assert not S()[0]['mine']
+    page.locator('.win').focus(); page.keyboard.press('ArrowRight'); page.get_by_role('button', name='Undo').click(); page.wait_for_timeout(800); assert not S()[0]['mine']          # undone before it was saved
     page.locator('.win').focus(); page.keyboard.press('ArrowLeft'); page.keyboard.press('ArrowLeft'); until(lambda: S()[0]['mine']); assert S()[0]['keys'][0][1] == pytest.approx(x - .02, abs=.003)
     page.get_by_role('button', name='Back to the automatic crop').click(); until(lambda: not S()[0]['mine'])
     page.get_by_label('Also for shots from the same angle').check(); page.get_by_role('button', name='Show the whole picture').click(); until(lambda: [s['whole'] for s in S()] == [True, False, True])
@@ -50,7 +54,8 @@ def test_checking_and_making(page, home):
 def test_two_people_and_what_went_wrong(page, home, monkeypatch):
     v = added(page, home); v.s['shots'][0]['people'] = [.3, .7]; asked = []; monkeypatch.setattr(v, 'find', lambda s, hint=None: asked.append(hint) or dict(keys=[[0.0, .7, .5, 1.0]])); page.reload()
     page.get_by_role('button', name='Right person').click(); until(lambda: v.s['shots'][0]['mine']); assert asked == [.7]
-    home[2].unlink(); page.get_by_role('button', name='Make the upright video').click(); page.get_by_text('is not there any more').first.wait_for(); assert page.bad == []
+    page.evaluate("const v = document.querySelector('video'); v.removeAttribute('src'); v.load()"); until(lambda: gone(home[2]))          # Windows keeps a playing file
+    page.get_by_role('button', name='Make the upright video').click(); page.get_by_text('is not there any more').first.wait_for(); assert page.bad == []
 def test_only_with_the_key(home):
     u = home[1].split('?')[0]
     for a, h in ((u, {}), (u + 'api/videos', {}), (home[1], {'Host': 'evil.example'})):

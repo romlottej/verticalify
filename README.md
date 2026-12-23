@@ -58,6 +58,10 @@ uv run playwright install chromium
 uv run pytest -n auto
 ```
 
+## Licence
+
+MIT, see [LICENSE](LICENSE).
+
 ## Parts by others
 
 See [THIRD_PARTY.md](THIRD_PARTY.md).
