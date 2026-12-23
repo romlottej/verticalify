@@ -92,3 +92,6 @@ def test_without_the_model_or_sound_nobody_is_named(tmp_path, monkeypatch):
     monkeypatch.setattr(crop, 'SPEAKER', tmp_path / 'none.onnx'); assert crop.lips(make(tmp_path / 'b.mp4', 'null', sound=True), 0, 3, two, tr) is None
 def test_the_model_runs(tmp_path):
     pytest.importorskip('onnxruntime'); two = looks([.2, .8], 15); s = crop.lips(make(tmp_path / 'b.mp4', 'null', sound=True), 0, 3, two, crop.tracks(two)); assert len(s) == 2 and np.isfinite(s).all()
+def test_a_face_that_is_there_only_half_the_time_is_to_be_checked():
+    f = lambda k: crop.Face(.5, .4, .1, .2, 1.0, 0.0, .35, np.full((24, 24), float(k % 2 * 9), np.float32)); L = [crop.Look(k / 5, [f(k)] if k < 10 else [], 0.0, None) for k in range(20)]
+    c = crop.decide(L, 4.0, .316); assert c.sure < .45 and 'part' in c.reason; L = [crop.Look(k / 5, [f(k)] if k < 14 else [], 0.0, None) for k in range(20)]; assert crop.decide(L, 4.0, .316).sure >= .45

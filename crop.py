@@ -145,6 +145,7 @@ def decide(looks, length, cw, grid=True, hint=None, lips=None, spare=1.0):
             else:
                 o = np.argsort(s)[::-1]; lead = float(s[o[0]] - s[o[1]]); who = [near[o[0]]]
                 sure, why = (.4, 'several people, not clear who speaks') if lead < .4 else (min(.6 + lead / 5, 1.0), 'this one speaks')
+    if why == 'one face' and sure < .6: sure, why = min(sure, .4), 'the face is seen only part of the time'
     x = np.mean([t.x(cam) for t in who], 0); w = who[0].w if len(who) == 1 else float(np.median(np.ptp([t.x(cam) for t in who], 0))) + max(t.w for t in who)
     turn = who[0].turn if len(who) == 1 else 0.0; room = np.sign(turn) * cw / 6 if grid and abs(turn) > .12 else 0.0
     eyes = float(np.median([t.eyes for t in who])); z = float(np.clip((2 / 3) / max(1 - eyes, .01), 1, max(min(spare, ZOOM), 1))) if grid else 1.0      # eyes on the upper third
