@@ -1,0 +1,12 @@
+/* The whole look in one place: a kitchen at night. Dark green walls, the order on a yellow slip, one warm light for what is next.
+   --now means one thing only: what is happening now, or the next action. --stop: something is wrong. --slip is the paper: lists to read and tick off. */
+@font-face { font-family: "Bricolage Grotesque"; src: url(fonts/BricolageGrotesque.woff2) format("woff2"); font-weight: 400 800; font-display: swap; }
+:root {
+  --font: "Bricolage Grotesque", system-ui, sans-serif;
+  --ground: #10302a; --surface: #183d35; --raised: #214b42; --line: rgb(255 255 255 / .17); --edge: rgb(255 255 255 / .45);
+  --strong: #ffffff; --text: #d5e3dc; --muted: #a5bfb5;
+  --now: #f4b82e; --now-hover: #ffcb52; --on-now: #1d1a10; --stop: #b3261e; --done: #8fb8a8; --on-done: #0f2b25;
+  --slip: #f6f1c9; --slip-text: #1f2a20; --slip-soft: #475243; --slip-line: #d3cd9d;
+  --pad: clamp(16px, 4vw, 48px); --head: 168px;
+  accent-color: var(--now); color-scheme: dark;
+}
