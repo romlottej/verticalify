@@ -860,7 +860,7 @@ dependencies = [
 
 [package.optional-dependencies]
 speaker = [
-    { name = "onnxruntime" },
+    { name = "onnxruntime", marker = "platform_machine == 'arm64' or sys_platform != 'darwin'" },
 ]
 window = [
     { name = "pywebview" },
@@ -878,7 +878,7 @@ dev = [
 requires-dist = [
     { name = "fastapi", specifier = ">=0.168" },
     { name = "numpy", specifier = ">=2" },
-    { name = "onnxruntime", marker = "extra == 'speaker'", specifier = ">=1.20" },
+    { name = "onnxruntime", marker = "(platform_machine == 'arm64' or sys_platform != 'darwin') and extra == 'speaker'", specifier = ">=1.20" },
     { name = "opencv-python-headless", specifier = ">=4.10" },
     { name = "platformdirs", specifier = ">=4" },
     { name = "pywebview", marker = "extra == 'window'", specifier = ">=6.2" },

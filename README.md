@@ -19,7 +19,7 @@ The window stands still unless the subject walks out of it. Then it follows calm
 You need [uv](https://docs.astral.sh/uv/getting-started/installation/) and [ffmpeg](https://ffmpeg.org/download.html).
 
 - Windows: double-click `start.bat`
-- Mac: double-click `start.command`
+- Mac (macOS 15 or newer): double-click `start.command`. On Macs with an Intel processor the lip comparison is left out, so it takes the biggest face instead.
 - Linux: run `./start.command`
 
 The first start downloads the Python parts and takes longer. If there is no program window on your system, it opens in the browser.
